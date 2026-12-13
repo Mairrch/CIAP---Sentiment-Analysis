@@ -252,22 +252,20 @@ document.addEventListener("DOMContentLoaded", () => {
       const res = await fetch("/api/dashboard");
       const data = await res.json();
 
-      const metrics = data.bert_metrics || data.metricas_bert || {};
+      const metrics = data.baseline_metrics || data.bert_metrics || data.metricas_bert || {};
       const metricsGrid = document.getElementById("metricsGrid");
       const entries = Object.entries(metrics);
 
       const metricConfig = {
         modelo: { label: "Model", fmt: (v) => String(v) },
-        max_len: { label: "Max Length", fmt: (v) => `${Math.round(v)} tokens` },
-        epochs: { label: "Epochs", fmt: (v) => String(Math.round(v)) },
-        batch_size: { label: "Batch Size", fmt: (v) => String(Math.round(v)) },
-        lr: { label: "Learning Rate", fmt: (v) => Number(v).toExponential(1) },
         n_test: { label: "Test Samples", fmt: (v) => Math.round(v).toLocaleString("en-US") },
         accuracy: { label: "Accuracy", fmt: (v) => `${(v * 100).toFixed(2)}%` },
         macro_f1: { label: "Macro F1-Score", fmt: (v) => `${(v * 100).toFixed(2)}%` },
         recall_negativo: { label: "Negative Recall", fmt: (v) => `${(v * 100).toFixed(2)}%` },
-        train_time_s: { label: "Training Time", fmt: (v) => `${(v / 60).toFixed(1)} min` },
-        infer_ms_per_comment: { label: "Inference Speed", fmt: (v) => `${Number(v).toFixed(2)} ms/review` },
+        infer_ms_per_comment: {
+          label: "Inference Speed",
+          fmt: (v) => `${Number(v) < 0.1 ? Number(v).toFixed(3) : Number(v).toFixed(2)} ms/review`,
+        },
         device_infer: { label: "Compute Device", fmt: (v) => String(v) },
       };
 
@@ -297,10 +295,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const errors = data.error_samples || data.errores_muestra || [];
       if (errors.length > 0) {
+        const colLabels = {
+          Comment: "Comment",
+          y_true: "True Label",
+          y_pred_baseline: "Baseline Pred",
+          word_count: "Words",
+        };
+        const labelCols = new Set(["y_true", "y_pred_baseline"]);
         const cols = Object.keys(errors[0]).slice(0, 4);
-        document.getElementById("errorsHead").innerHTML = `<tr>${cols.map((c) => `<th>${escapeHtml(c.replace(/_/g, " "))}</th>`).join("")}</tr>`;
+
+        document.getElementById("errorsHead").innerHTML = `<tr>${cols
+          .map((c) => `<th>${escapeHtml(colLabels[c] || c.replace(/_/g, " "))}</th>`)
+          .join("")}</tr>`;
+
         document.getElementById("errorsBody").innerHTML = errors
-          .map((r) => `<tr>${cols.map((c) => `<td>${escapeHtml(String(r[c]))}</td>`).join("")}</tr>`)
+          .map(
+            (r) =>
+              `<tr>${cols
+                .map((c) => {
+                  const val = labelCols.has(c)
+                    ? `${formatSentimentName(r[c])} (${r[c]})`
+                    : String(r[c]);
+                  return `<td>${escapeHtml(val)}</td>`;
+                })
+                .join("")}</tr>`
+          )
           .join("");
       }
     } catch (err) {
