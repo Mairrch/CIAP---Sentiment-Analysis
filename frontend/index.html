@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>CIAP | Sentiment AI Assistant</title>
+  <title>CIAP | Sentiment AI Assistant (Baseline)</title>
   <link rel="icon" type="image/png" href="logo-ciap.png?v=1" />
   <link rel="stylesheet" href="styles.css?v=6" />
 </head>
@@ -136,11 +136,11 @@
         <div class="analytics-container">
           <div class="analytics-header">
             <h2>Model Benchmark & Topic Discovery</h2>
-            <p>Evaluation metrics from DistilBERT and unsupervised clustering of negative opinions.</p>
+            <p>Evaluation metrics from the Baseline model (TF-IDF + Logistic Regression) and unsupervised clustering of negative opinions.</p>
           </div>
 
           <div class="panel">
-            <h3>DistilBERT Test Metrics</h3>
+            <h3>Baseline (TF-IDF + LogReg) Test Metrics</h3>
             <div id="metricsGrid" class="metrics-grid">
               <p class="muted">Loading metrics...</p>
             </div>
@@ -152,7 +152,7 @@
           </div>
 
           <div class="panel">
-            <h3>Error Analysis Sample</h3>
+            <h3>Baseline Error Analysis Sample</h3>
             <div class="table-wrapper">
               <table>
                 <thead id="errorsHead"></thead>
@@ -165,6 +165,6 @@
     </main>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
