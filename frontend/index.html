@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIAP | Sentiment AI Assistant</title>
+  <link rel="stylesheet" href="styles.css?v=4" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="logo-ciap.png" alt="CIAP" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" />
+          <span class="brand-fallback">AI</span>
+        </div>
+        <div>
+          <h1>CIAP Sentiment</h1>
+          <span>Opinion Mining AI</span>
+        </div>
+      </div>
+
+      <button id="newChatBtn" class="btn-new-chat" type="button">
+        <span>+</span> New Analysis
+      </button>
+
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-view="chatView" type="button">
+          Sentiment Chat
+        </button>
+        <button class="nav-btn" data-view="analyticsView" type="button">
+          Benchmark & Topics
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <p class="sidebar-title">Quick Test Prompts</p>
+        <div class="quick-list">
+          <button type="button" class="quick-btn" data-text="Absolutely loved the experience! The quality exceeded my expectations and everything worked smoothly.">
+            Positive opinion
+          </button>
+          <button type="button" class="quick-btn" data-text="Terrible experience overall. It stopped working right away and customer support was unhelpful.">
+            Negative opinion
+          </button>
+          <button type="button" class="quick-btn" data-text="It is decent for everyday use, nothing extraordinary, though it gets the job done.">
+            Neutral opinion
+          </button>
+          <button type="button" class="quick-btn" data-text="I really enjoyed the design and main features, although the initial setup was a bit frustrating.">
+            Mixed opinion
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="model-pill">
+          <span class="dot"></span>
+          <span>TF-IDF + LogReg • English</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- VIEW 1: CHATBOT -->
+      <section id="chatView" class="view active">
+        <div id="chatScrollArea" class="chat-scroll-area">
+          <div id="chatMessages" class="chat-messages">
+            <div id="welcomeState" class="welcome-state">
+              <div class="welcome-badge">CIAP • NLP Sentiment Classifier</div>
+              <h2>Analyze any opinion or review</h2>
+              <p>
+                Enter any text or user opinion in <strong>English</strong> to get real-time
+                sentiment polarity and probability breakdown.
+              </p>
+              <div class="suggestion-grid">
+                <button type="button" class="suggestion-card" data-text="Absolutely loved the experience! The quality exceeded my expectations and everything worked smoothly.">
+                  <span class="s-tag pos">Positive</span>
+                  "Absolutely loved the experience! The quality exceeded my expectations..."
+                </button>
+                <button type="button" class="suggestion-card" data-text="Terrible experience overall. It stopped working right away and customer support was unhelpful.">
+                  <span class="s-tag neg">Negative</span>
+                  "Terrible experience overall. It stopped working right away..."
+                </button>
+                <button type="button" class="suggestion-card" data-text="It is decent for everyday use, nothing extraordinary, though it gets the job done.">
+                  <span class="s-tag neu">Neutral</span>
+                  "It is decent for everyday use, nothing extraordinary..."
+                </button>
+                <button type="button" class="suggestion-card" data-text="I really enjoyed the design and main features, although the initial setup was a bit frustrating.">
+                  <span class="s-tag mix">Mixed</span>
+                  "I really enjoyed the design and main features, although..."
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Chat Input -->
+        <div class="chat-input-wrapper">
+          <form id="chatForm" class="chat-form" novalidate>
+            <textarea
+              id="reviewInput"
+              rows="1"
+              placeholder="Write or paste an opinion or review in English..."
+            ></textarea>
+            <button id="sendBtn" type="submit" class="send-btn" aria-label="Analyze">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </form>
+          <p class="input-hint">
+            Press <strong>Enter</strong> to analyze • <strong>Shift + Enter</strong> for new line • English reviews only
+          </p>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ANALYTICS DASHBOARD -->
+      <section id="analyticsView" class="view analytics-view">
+        <div class="analytics-container">
+          <div class="analytics-header">
+            <h2>Model Benchmark & Topic Discovery</h2>
+            <p>Evaluation metrics from DistilBERT and unsupervised clustering of negative opinions.</p>
+          </div>
+
+          <div class="panel">
+            <h3>DistilBERT Test Metrics</h3>
+            <div id="metricsGrid" class="metrics-grid">
+              <p class="muted">Loading metrics...</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Top Themes in Negative Opinions</h3>
+            <div id="topicsGrid" class="topics-grid"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Error Analysis Sample</h3>
+            <div class="table-wrapper">
+              <table>
+                <thead id="errorsHead"></thead>
+                <tbody id="errorsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js?v=4"></script>
+</body>
+</html>

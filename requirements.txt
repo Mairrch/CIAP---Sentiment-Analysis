@@ -1,6 +1,9 @@
 pandas
 numpy
-scikit-learn
+scikit-learn==1.10.0
 matplotlib
 seaborn
 ipykernel
+fastapi
+uvicorn[standard]
+joblib
