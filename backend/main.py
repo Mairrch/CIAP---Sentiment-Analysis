@@ -14,7 +14,7 @@ MODELS_DIR = BASE_DIR / "models"
 RESULTS_DIR = BASE_DIR / "results"
 FRONTEND_DIR = BASE_DIR / "frontend"
 
-app = FastAPI(title="CIAP - Sentiment Analysis & Opinion Mining")
+app = FastAPI(title="CIAP - Sentiment Analysis & Opinion Mining (Baseline)")
 
 vectorizer = joblib.load(MODELS_DIR / "tfidf_vectorizer.joblib")
 model = joblib.load(MODELS_DIR / "logreg_baseline.joblib")
@@ -80,19 +80,18 @@ def predict_sentiment(payload: ReviewInput):
 
 @app.get("/api/dashboard")
 def get_dashboard_data():
-    bert_metrics = {}
-    metrics_path = RESULTS_DIR / "metricas_distilbert-base-uncased.json"
+    baseline_metrics = {}
+    metrics_path = RESULTS_DIR / "metricas_baseline_tfidf.json"
     if metrics_path.exists():
         with open(metrics_path, encoding="utf-8") as f:
-            bert_metrics = json.load(f)
+            baseline_metrics = json.load(f)
 
     error_samples = []
-    errors_path = RESULTS_DIR / "muestra_errores_bert.csv"
+    errors_path = RESULTS_DIR / "muestra_errores_baseline.csv"
     if errors_path.exists():
         df_errors = pd.read_csv(errors_path).fillna("")
         error_samples = df_errors.head(8).to_dict(orient="records")
 
-    # Replace with the exact clusters from notebooks/05_topicos_negativos.ipynb
     negative_topics = [
         {
             "id": 1,
@@ -112,7 +111,7 @@ def get_dashboard_data():
     ]
 
     return {
-        "bert_metrics": bert_metrics,
+        "baseline_metrics": baseline_metrics,
         "error_samples": error_samples,
         "negative_topics": negative_topics,
     }
