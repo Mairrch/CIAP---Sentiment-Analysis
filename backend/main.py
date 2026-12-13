@@ -1,50 +1,37 @@
 import json
-import re
+import os
 import time
 from pathlib import Path
 
-import joblib
 import pandas as pd
+import torch
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-MODELS_DIR = BASE_DIR / "models"
 RESULTS_DIR = BASE_DIR / "results"
 FRONTEND_DIR = BASE_DIR / "frontend"
 
-app = FastAPI(title="CIAP - Sentiment Analysis & Opinion Mining")
+MODEL_NAME = os.getenv("DISTILBERT_MODEL", "matigg23/ciap-distilbert-sentiment")
+MAX_LEN = 128
 
-vectorizer = joblib.load(MODELS_DIR / "tfidf_vectorizer.joblib")
-model = joblib.load(MODELS_DIR / "logreg_baseline.joblib")
-
-LABEL_MAP = {
-    "0": "Negative",
-    "-1": "Negative",
-    "1": "Neutral",
-    "2": "Positive",
-    "negative": "Negative",
-    "neutral": "Neutral",
-    "positive": "Positive",
+ID2LABEL = {
+    0: "Negative",
+    1: "Neutral",
+    2: "Positive",
 }
+
+app = FastAPI(title="CIAP - Sentiment Analysis & Opinion Mining (DistilBERT)")
+
+tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME)
+model.eval()
 
 
 class ReviewInput(BaseModel):
     text: str
-
-
-def format_label(raw_label) -> str:
-    key = str(raw_label).strip().lower()
-    return LABEL_MAP.get(key, str(raw_label).capitalize())
-
-
-def clean_english_text(text: str) -> str:
-    text = text.lower().strip()
-    text = re.sub(r"http\S+|www\.\S+", "", text)
-    text = re.sub(r"[^a-z0-9\s]", " ", text)
-    text = re.sub(r"\s+", " ", text).strip()
-    return text
 
 
 @app.post("/api/predict")
@@ -55,24 +42,31 @@ def predict_sentiment(payload: ReviewInput):
 
     start_time = time.perf_counter()
 
-    cleaned_text = clean_english_text(original_text)
-    X_vec = vectorizer.transform([cleaned_text])
-    raw_pred = model.predict(X_vec)[0]
-    probabilities = model.predict_proba(X_vec)[0]
+    inputs = tokenizer(
+        original_text,
+        return_tensors="pt",
+        truncation=True,
+        max_length=MAX_LEN,
+    )
+
+    with torch.no_grad():
+        logits = model(**inputs).logits
+        probs = torch.softmax(logits, dim=-1)[0].tolist()
 
     latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
 
     formatted_probs = {
-        format_label(cls): round(float(prob) * 100, 2)
-        for cls, prob in zip(model.classes_, probabilities)
+        ID2LABEL[i]: round(float(prob) * 100, 2)
+        for i, prob in enumerate(probs)
     }
-    predicted_sentiment = format_label(raw_pred)
+    best_idx = int(torch.argmax(logits, dim=-1).item())
+    predicted_sentiment = ID2LABEL[best_idx]
 
     return {
         "original_text": original_text,
-        "processed_text": cleaned_text,
+        "processed_text": original_text,
         "sentiment": predicted_sentiment,
-        "confidence": max(formatted_probs.values()),
+        "confidence": formatted_probs[predicted_sentiment],
         "probabilities": formatted_probs,
         "latency_ms": latency_ms,
     }
@@ -92,7 +86,6 @@ def get_dashboard_data():
         df_errors = pd.read_csv(errors_path).fillna("")
         error_samples = df_errors.head(8).to_dict(orient="records")
 
-    # Replace with the exact clusters from notebooks/05_topicos_negativos.ipynb
     negative_topics = [
         {
             "id": 1,
