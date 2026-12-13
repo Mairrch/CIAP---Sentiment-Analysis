@@ -2,24 +2,29 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>CIAP | Sentiment AI Assistant</title>
   <link rel="icon" type="image/png" href="logo-ciap.png?v=1" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <div class="app-layout">
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-icon">
-          <img src="logo-ciap.png" alt="CIAP" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" />
-          <span class="brand-fallback">AI</span>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- Sidebar / Mobile Drawer -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-icon">
+            <img src="logo-ciap.png" alt="CIAP" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" />
+            <span class="brand-fallback">AI</span>
+          </div>
+          <div>
+            <h1>CIAP Sentiment</h1>
+            <span>Opinion Mining AI</span>
+          </div>
         </div>
-        <div>
-          <h1>CIAP Sentiment</h1>
-          <span>Opinion Mining AI</span>
-        </div>
+        <button id="sidebarCloseBtn" class="sidebar-close" type="button" aria-label="Close menu">×</button>
       </div>
 
       <button id="newChatBtn" class="btn-new-chat" type="button">
@@ -63,6 +68,22 @@
 
     <!-- Main Content -->
     <main class="main-area">
+      <!-- Mobile Top Bar -->
+      <header class="mobile-header">
+        <button id="menuToggleBtn" class="mobile-icon-btn" type="button" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="mobile-brand">
+          <img src="logo-ciap.png" alt="CIAP" onerror="this.style.display='none';" />
+          <span>CIAP Sentiment</span>
+        </div>
+        <button id="mobileNewChatBtn" class="mobile-new-btn" type="button">+ New</button>
+      </header>
+
       <!-- VIEW 1: CHATBOT -->
       <section id="chatView" class="view active">
         <div id="chatScrollArea" class="chat-scroll-area">
@@ -151,6 +172,6 @@
     </main>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

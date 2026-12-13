@@ -6,8 +6,27 @@ document.addEventListener("DOMContentLoaded", () => {
   const reviewInput = document.getElementById("reviewInput");
   const sendBtn = document.getElementById("sendBtn");
   const newChatBtn = document.getElementById("newChatBtn");
+  const mobileNewChatBtn = document.getElementById("mobileNewChatBtn");
+  const sidebar = document.getElementById("sidebar");
+  const sidebarOverlay = document.getElementById("sidebarOverlay");
+  const menuToggleBtn = document.getElementById("menuToggleBtn");
+  const sidebarCloseBtn = document.getElementById("sidebarCloseBtn");
 
   let isBusy = false;
+
+  function openSidebar() {
+    if (sidebar) sidebar.classList.add("open");
+    if (sidebarOverlay) sidebarOverlay.classList.add("open");
+  }
+
+  function closeSidebar() {
+    if (sidebar) sidebar.classList.remove("open");
+    if (sidebarOverlay) sidebarOverlay.classList.remove("open");
+  }
+
+  if (menuToggleBtn) menuToggleBtn.addEventListener("click", openSidebar);
+  if (sidebarCloseBtn) sidebarCloseBtn.addEventListener("click", closeSidebar);
+  if (sidebarOverlay) sidebarOverlay.addEventListener("click", closeSidebar);
 
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -15,6 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
       btn.classList.add("active");
       document.getElementById(btn.dataset.view).classList.add("active");
+      closeSidebar();
     });
   });
 
@@ -39,19 +59,24 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => {
       const chatTab = document.querySelector('[data-view="chatView"]');
       if (chatTab) chatTab.click();
+      closeSidebar();
       analyzeReview(btn.dataset.text || "");
     });
   });
 
-  newChatBtn.addEventListener("click", () => {
+  function resetChat() {
     const chatTab = document.querySelector('[data-view="chatView"]');
     if (chatTab) chatTab.click();
     chatMessages.innerHTML = "";
     chatMessages.appendChild(welcomeState);
     welcomeState.style.display = "block";
     reviewInput.value = "";
-    reviewInput.focus();
-  });
+    reviewInput.style.height = "auto";
+    closeSidebar();
+  }
+
+  if (newChatBtn) newChatBtn.addEventListener("click", resetChat);
+  if (mobileNewChatBtn) mobileNewChatBtn.addEventListener("click", resetChat);
 
   function escapeHtml(str) {
     const div = document.createElement("div");
@@ -219,7 +244,6 @@ document.addEventListener("DOMContentLoaded", () => {
     } finally {
       isBusy = false;
       sendBtn.disabled = false;
-      reviewInput.focus();
     }
   }
 
