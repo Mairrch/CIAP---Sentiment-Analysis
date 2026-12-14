@@ -16,6 +16,8 @@ Análisis de sentimientos y minería de opinión sobre **241,145 comentarios** d
 
 * **Visualización y Serialización:** Matplotlib, Seaborn, Joblib, JSON
 
+* **Interfaz Web y Despliegue:** FastAPI, Uvicorn, HTML/CSS/JavaScript, Render, Modal, Hugging Face Hub
+
 ## Resumen de Resultados
 
 Se comparó un modelo lineal clásico (*TF-IDF + Regresión Logística*) contra el *fine-tuning* de un modelo Transformer (*DistilBERT*) sobre el mismo conjunto de prueba (`41,690` registros limpios):
@@ -80,6 +82,18 @@ CIAP---Sentiment-Analysis/
    * Auditoría de `1,811` comentarios negativos corregidos por DistilBERT frente al baseline y diagnóstico de errores persistentes (`results/muestra_errores_bert.csv`: hindi transliterado, ironía y sentimiento mixto).
 
    * Modelado de tópicos sobre el segmento negativo para identificar los principales focos de insatisfacción.
+
+## Despliegue e Interfaz Web
+
+Para demostrar y comparar ambos modelos en tiempo real sin alterar la rama `main`, se desarrolló una aplicación web interactiva con arquitectura desacoplada y dos despliegues independientes:
+
+- **Backend (`FastAPI`):** Expone los endpoints `POST /api/predict` (inferencia en vivo con probabilidades y latencia) y `GET /api/dashboard` (métricas de evaluación, tópicos negativos y muestra de errores) bajo un mismo contrato JSON para ambos modelos.
+- **Frontend (`HTML / CSS / JS`):** Interfaz ligera y responsiva con dos vistas principales: **Sentiment Chat** (análisis interactivo con medidor visual y desglose de probabilidades) y **Benchmark & Topics** (panel con los resultados de cada modelo).
+
+| Versión | Rama | Plataforma | Origen del Modelo | Demo |
+| ----- | ----- | ----- | ----- | ----- |
+| **Baseline** *(TF-IDF + LogReg)* | `feature/interfaz-web` | Render | Artefactos locales (`models/*.joblib`) | [Ver Demo](https://ciap-sentiment-analysis.onrender.com) |
+| **DistilBERT** *(Transformer)* | `feature/interfaz-distilbert` | Modal (CPU / 2 GB RAM) | Hugging Face Hub ([`matigg23/ciap-distilbert-sentiment`](https://huggingface.co/matigg23/ciap-distilbert-sentiment)) | [Ver Demo](https:///matiasgordon233--ciap-sentiment-distilbert-fastapi-app.us-east.modal.run) |
 
 ## Instalación y Uso
 
