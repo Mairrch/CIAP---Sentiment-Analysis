@@ -1,12 +1,108 @@
-# CIAP---Sentiment-Analysis
-## Instalación
-1. Clonar el repo
-2. pip install -r requirements.txt
+# CIAP Sentiment Opinion Mining AI
 
-## Abrir `notebooks/01_limpieza.ipynb`
+Análisis de sentimientos y minería de opinión sobre **241,145 comentarios** de redes sociales (en inglés) clasificados en tres polaridades (`negativo`, `neutral` y `positivo`). Proyecto desarrollado en equipo de 3 integrantes como parte del **Pre-CIAP**.
 
-Si el kernel de VS Code no conecta, ejecutar desde la raíz del repo:
+## Stack Tecnológico
 
-    python -m jupyter lab
+* **Lenguaje:** Python 3
 
-Se abre en el navegador; desde ahí se puede abrir y ejecutar el cuaderno.
+* **Manipulación y Análisis de Datos:** Pandas, NumPy
+
+* **Machine Learning Clásico (Baseline):** Scikit-learn (`TfidfVectorizer`, `LogisticRegression`)
+
+* **Deep Learning & NLP:** PyTorch, Hugging Face (`transformers`, `datasets`, `accelerate`) — Modelo `distilbert-base-uncased`
+
+* **Entorno de Desarrollo y Cómputo:** Jupyter Notebook, Google Colab (GPU NVIDIA T4 con precisión mixta `fp16`)
+
+* **Visualización y Serialización:** Matplotlib, Seaborn, Joblib, JSON
+
+## Resumen de Resultados
+
+Se comparó un modelo lineal clásico (*TF-IDF + Regresión Logística*) contra el *fine-tuning* de un modelo Transformer (*DistilBERT*) sobre el mismo conjunto de prueba (`41,690` registros limpios):
+
+| Modelo | Accuracy | Macro F1 | Recall (Negativo) | Inferencia (ms/comentario) | Entrenamiento | 
+| ----- | ----- | ----- | ----- | ----- | ----- | 
+| **TF-IDF + Logistic Regression** *(Baseline)* | 0.7964 | 0.7825 | 0.6563 | 0.0202 ms (CPU) | 11.14 s | 
+| **DistilBERT (`distilbert-base-uncased`)** | **0.8693** | **0.8618** | **0.8115** | 0.5420 ms (GPU T4) | 15.1 min | 
+
+**Hallazgo clave:** DistilBERT incrementa el **Macro F1 en +7.9 puntos** y eleva el **recall en la clase negativa de 65.6% a 81.2%** (+15.5 puntos), reduciendo significativamente los falsos negativos en críticas implícitas y contextos complejos sin palabras negativas explícitas.
+
+## Estructura del Repositorio
+
+```text
+CIAP---Sentiment-Analysis/
+├── .gitignore
+├── README.md
+├── requirements.txt
+├── data/
+│   ├── sentiment_data.csv                 # Dataset original (241,145 comentarios)
+│   ├── train.csv                          # Conjunto de entrenamiento limpio (80% - 166,756 registros)
+│   └── test.csv                           # Conjunto de prueba limpio (20% - 41,690 registros)
+├── models/
+│   ├── logreg_baseline.joblib             # Modelo entrenado de Regresión Logística
+│   └── tfidf_vectorizer.joblib            # Vectorizador TF-IDF ajustado
+├── notebooks/
+│   ├── 01_limpieza.ipynb                  # Depuración, control de duplicados/conflictos y split estratificado
+│   ├── 02_baseline_tfidf_logreg.ipynb     # Vectorización TF-IDF (n-gramas 1,2) + Regresión Logística
+│   ├── 03_transformer_comparacion.ipynb   # Fine-tuning de DistilBERT en GPU y comparativa vs. baseline
+│   ├── 04_analisis_errores_mejoras.ipynb  # Inspección de falsos negativos, sarcasmo y ruido multilingüe
+│   └── 05_topicos_negativos.ipynb         # Extracción de temáticas predominantes en comentarios negativos
+└── results/
+    ├── metricas_distilbert-base-uncased.json       # Métricas globales y tiempos de inferencia/entrenamiento
+    ├── muestra_errores_bert.csv                    # Casos auditados para análisis cualitativo de errores
+    └── predicciones_test_distilbert-base-uncased.csv # Predicciones completas sobre el set de prueba
+```
+
+## Pipeline del Proyecto
+
+1. **Limpieza y Preprocesamiento (`01_limpieza.ipynb`)**
+
+   * Carga de `241,145` registros originales desde `data/sentiment_data.csv` (`Comment`, `Sentiment`).
+
+   * Eliminación de valores nulos (`217`), normalización de apóstrofes y filtrado de textos con menos de 3 palabras (`230,799` registros).
+
+   * Resolución de inconsistencias: eliminación de `31` textos con etiquetas contradictorias y `22,190` duplicados exactos, consolidando **208,446 comentarios únicos**.
+
+   * División estratificada **80 / 20** exportada a `data/train.csv` (166,756) y `data/test.csv` (41,690).
+
+2. **Modelo Baseline (`02_baseline_tfidf_logreg.ipynb`)**
+
+   * Vectorización con `TfidfVectorizer` (`max_features=5000`, `ngram_range=(1, 2)`).
+
+   * Clasificación mediante `LogisticRegression(max_iter=1000, random_state=42)` y serialización de artefactos en `models/`.
+
+3. **Fine-Tuning con Transformer (`03_transformer_comparacion.ipynb`)**
+
+   * Entrenamiento de `distilbert-base-uncased` (3 epochs, `MAX_LEN=128`, `BATCH_SIZE=32`, `LR=2e-5`, precisión mixta `fp16`) con partición de validación del 5% sobre `train` para selección del mejor checkpoint por Macro F1, guardando métricas y predicciones en `results/`.
+
+4. **Análisis de Errores y Minería de Tópicos (`04` y `05`)**
+
+   * Auditoría de `1,811` comentarios negativos corregidos por DistilBERT frente al baseline y diagnóstico de errores persistentes (`results/muestra_errores_bert.csv`: hindi transliterado, ironía y sentimiento mixto).
+
+   * Modelado de tópicos sobre el segmento negativo para identificar los principales focos de insatisfacción.
+
+## Instalación y Uso
+
+1. **Clonar el repositorio e instalar dependencias:**
+
+   ```bash
+   git clone https://github.com/Mairrch/CIAP---Sentiment-Analysis.git
+   cd CIAP---Sentiment-Analysis
+   pip install -r requirements.txt
+   ```
+
+2. **Ejecución secuencial:**
+
+   * Ejecutar los notebooks `01` y `02` en entorno local para generar los conjuntos limpios en `data/` y los artefactos del baseline en `models/`.
+
+   * Ejecutar `03_transformer_comparacion.ipynb` en **Google Colab con GPU (T4)** para reproducir el entrenamiento y exportar métricas y predicciones en `results/`.
+
+## Equipo
+
+Desarrollado bajo **Pre-CIAP** por:
+
+* **Arianna Valeska Reyes Arboleda** — [GitHub](https://github.com/ariannareyesa) | [LinkedIn](https://www.linkedin.com/in/arianna-reyes-arboleda)
+
+* **Niurka María Roca Chévez** — [GitHub](https://github.com/Mairrch) | [LinkedIn](https://www.linkedin.com/in/niurka-roca-622b5930a)
+
+* **Juan Matias Gordon Reyes** — [GitHub](https://github.com/MatiasGordon233) | [LinkedIn](https://www.linkedin.com/in/matiasgordon23/)
