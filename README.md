@@ -85,15 +85,22 @@ CIAP---Sentiment-Analysis/
 
 ## Despliegue e Interfaz Web
 
-Para demostrar y comparar ambos modelos en tiempo real sin alterar la rama `main`, se desarrolló una aplicación web interactiva con arquitectura desacoplada y dos despliegues independientes:
+Para demostrar y comparar ambos modelos en tiempo real sin alterar la rama `main`, se desarrolló una aplicación web interactiva con arquitectura desacoplada. La versión principal unifica **DistilBERT** y el **Baseline** en una sola interfaz con selector dinámico de modelo, manteniendo además un despliegue independiente y ligero exclusivo para el baseline:
 
-- **Backend (`FastAPI`):** Expone los endpoints `POST /api/predict` (inferencia en vivo con probabilidades y latencia) y `GET /api/dashboard` (métricas de evaluación, tópicos negativos y muestra de errores) bajo un mismo contrato JSON para ambos modelos.
-- **Frontend (`HTML / CSS / JS`):** Interfaz ligera y responsiva con dos vistas principales: **Sentiment Chat** (análisis interactivo con medidor visual y desglose de probabilidades) y **Benchmark & Topics** (panel con los resultados de cada modelo).
+- **Backend (`FastAPI`):** Expone una API unificada que carga ambos modelos en memoria y ofrece cuatro endpoints principales:
+  - `POST /api/predict`: inferencia individual en vivo con selección dinámica entre **DistilBERT** y **Baseline (TF-IDF + LogReg)**, devolviendo polaridad, probabilidades y latencia.
+  - `POST /api/analyze-batch`: procesamiento por lotes de archivos `.csv` y `.txt` (hasta 300 reseñas con DistilBERT y 2,000 con Baseline), calculando porcentajes globales y las palabras/frases que cada modelo asocia a cada sentimiento (mediante coeficientes aprendidos en Baseline y evaluación directa en DistilBERT).
+  - `POST /api/explain`: explicabilidad a nivel de reseña con margen de certeza e impacto individual por palabra (contribución TF-IDF × peso en Baseline y análisis de sensibilidad *leave-one-out* en DistilBERT).
+  - `GET /api/dashboard`: entrega métricas de evaluación, tópicos negativos y muestras de error para ambos modelos.
+- **Frontend (`HTML / CSS / JS`):** Interfaz responsiva con selector de modelo sincronizado en toda la app y tres vistas principales:
+  - **Sentiment Chat:** análisis interactivo en tiempo real con selector de modelo integrado en la barra de entrada, medidor visual y desglose de probabilidades.
+  - **Batch File Analysis:** carga de archivos `.csv`/`.txt` (*drag & drop*), distribución porcentual general, términos clave asociados por el modelo, exportación de resultados a CSV y botón de detalle por reseña (modal con medidor, porcentajes y palabras determinantes).
+  - **Benchmark & Topics:** panel comparativo interactivo con métricas de prueba, temáticas predominantes en quejas y muestra de errores de cada modelo.
 
 | Versión | Rama | Plataforma | Origen del Modelo | Demo |
 | ----- | ----- | ----- | ----- | ----- |
-| **Baseline** *(TF-IDF + LogReg)* | `feature/interfaz-web` | Render | Artefactos locales (`models/*.joblib`) | [Ver Demo](https://ciap-sentiment-analysis.onrender.com) |
-| **DistilBERT** *(Transformer)* | `feature/interfaz-distilbert` | Modal (CPU / 2 GB RAM) | Hugging Face Hub ([`matigg23/ciap-distilbert-sentiment`](https://huggingface.co/matigg23/ciap-distilbert-sentiment)) | [Ver Demo](https:///matiasgordon233--ciap-sentiment-distilbert-fastapi-app.us-east.modal.run) |
+| **App Unificada** *(DistilBERT + Baseline)* | `feature/interfaz-distilbert` | Modal (2 vCPU / 2 GB RAM) | Hugging Face Hub ([`matigg23/ciap-distilbert-sentiment`](https://huggingface.co/matigg23/ciap-distilbert-sentiment)) + `models/*.joblib` | [Ver Demo](https://matiasgordon233--ciap-sentiment-distilbert-fastapi-app.us-east.modal.run) |
+
 
 ## Instalación y Uso
 
