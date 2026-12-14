@@ -1,0 +1,9 @@
+{
+  "modelo": "TF-IDF + Logistic Regression",
+  "n_test": 41690,
+  "accuracy": 0.7964260014391941,
+  "macro_f1": 0.7824865098562572,
+  "recall_negativo": 0.6562994201370586,
+  "infer_ms_per_comment": 0.022399472079657905,
+  "device_infer": "CPU"
+}
