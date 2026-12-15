@@ -2,6 +2,10 @@
 
 Análisis de sentimientos y minería de opinión sobre **241,145 comentarios** de redes sociales (en inglés) clasificados en tres polaridades (`negativo`, `neutral` y `positivo`). Proyecto desarrollado en equipo de 3 integrantes como parte del **Pre-CIAP**.
 
+* **Aplicación Web:** https://matiasgordon233--ciap-sentiment-distilbert-fastapi-app.us-east.modal.run/
+* **Demo (Video):** https://drive.google.com/file/d/1gxAZS36U1TxfOGAthMekWFdvP7EriG6D/view?usp=sharing
+* **Modelo en Hugging Face:** https://huggingface.co/matigg23/ciap-distilbert-sentiment
+
 ## Stack Tecnológico
 
 * **Lenguaje:** Python 3
@@ -117,6 +121,38 @@ Para demostrar y comparar ambos modelos en tiempo real sin alterar la rama `main
    * Ejecutar los notebooks `01` y `02` en entorno local para generar los conjuntos limpios en `data/` y los artefactos del baseline en `models/`.
 
    * Ejecutar `03_transformer_comparacion.ipynb` en **Google Colab con GPU (T4)** para reproducir el entrenamiento y exportar métricas y predicciones en `results/`.
+
+3. **Ejecución de la interfaz web y despliegue (ramas `feature/interfaz-*`):**
+
+   * **Local con Uvicorn:**
+
+     ```bash
+     git checkout feature/interfaz-distilbert
+     pip install -r requirements.txt
+     uvicorn backend.main:app --reload --port 8080
+     ```
+
+   * **Con Docker:**
+
+     ```bash
+     docker build -t ciap-sentiment .
+     docker run -p 8080:8080 ciap-sentiment
+     ```
+
+   * **Despliegue en Modal:**
+
+     ```bash
+     modal deploy modal_app.py
+     ```
+
+## Ramas del Repositorio
+
+* `main`: Pipeline completo de ciencia de datos (notebooks `01` al `05`), datasets procesados, modelos baseline y resultados de evaluación.
+* `feature/baseline-tfidf`: Desarrollo del modelo base TF-IDF + Regresión Logística.
+* `comparacion-con-transformer`: Fine-tuning de `distilbert-base-uncased` y comparativa contra el baseline.
+* `analisis-errores-y-topicos`: Auditoría cualitativa de errores y extracción de tópicos negativos.
+* `feature/interfaz-web`: Aplicación web (FastAPI + frontend) conectada al modelo baseline e informe en `docs/02_informe_baseline_tfidf.md`.
+* `feature/interfaz-distilbert`: Aplicación web conectada a `matigg23/ciap-distilbert-sentiment`, lista para producción con `Dockerfile` y `modal_app.py`.
 
 ## Equipo
 
