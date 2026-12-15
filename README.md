@@ -151,7 +151,7 @@ Para demostrar y comparar ambos modelos en tiempo real sin alterar la rama `main
 * `feature/baseline-tfidf`: Desarrollo del modelo base TF-IDF + Regresión Logística.
 * `comparacion-con-transformer`: Fine-tuning de `distilbert-base-uncased` y comparativa contra el baseline.
 * `analisis-errores-y-topicos`: Auditoría cualitativa de errores y extracción de tópicos negativos.
-* `feature/interfaz-web`: Aplicación web (FastAPI + frontend) conectada al modelo baseline e informe en `docs/02_informe_baseline_tfidf.md`.
+* `feature/interfaz-web`: Aplicación web (FastAPI + frontend) conectada al modelo baseline.
 * `feature/interfaz-distilbert`: Aplicación web conectada a `matigg23/ciap-distilbert-sentiment`, lista para producción con `Dockerfile` y `modal_app.py`.
 
 ## Equipo
