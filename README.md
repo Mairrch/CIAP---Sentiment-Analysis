@@ -1,12 +1,5 @@
 # CIAP Sentiment Opinion Mining AI
 
-![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
-![HuggingFace](https://img.shields.io/badge/Hugging%20Face-DistilBERT-FFD21E?logo=huggingface&logoColor=black)
-![Modal](https://img.shields.io/badge/Deploy-Modal-7C3AED)
-![Accuracy](https://img.shields.io/badge/Accuracy-86.93%25-success)
-
 Análisis de sentimientos y minería de opinión sobre **241,145 comentarios** de redes sociales (en inglés) clasificados en tres polaridades (`negativo`, `neutral` y `positivo`). Proyecto desarrollado en equipo de 3 integrantes como parte del **Pre-CIAP**.
 
 * **Aplicación Web:** https://matiasgordon233--ciap-sentiment-distilbert-fastapi-app.us-east.modal.run/
@@ -43,15 +36,25 @@ Se comparó un modelo lineal clásico (*TF-IDF + Regresión Logística*) contra 
 ## Arquitectura del Sistema
 
 ```mermaid
-flowchart LR
-    A["Dataset<br/>241,145 comentarios"] --> B["Limpieza y Split 80/20<br/>208,446 únicos"]
-    B --> C["Baseline<br/>TF-IDF + LogReg"]
-    B --> D["Fine-Tuning<br/>DistilBERT (GPU T4)"]
-    C --> E["models/*.joblib"]
-    D --> F["Hugging Face Hub<br/>matigg23/ciap-distilbert-sentiment"]
-    E --> G["API FastAPI<br/>(Modal / Docker)"]
-    F --> G
-    G --> H["Web App<br/>Chat, Batch, Explain & Benchmark"]
+flowchart TD
+    subgraph S1["1. Datos y Preprocesamiento"]
+        A["sentiment_data.csv<br/>241,145 comentarios"] --> B["Limpieza, deduplicación<br/>y control de conflictos"]
+        B --> C["Split Estratificado 80/20<br/>208,446 únicos"]
+    end
+
+    subgraph S2["2. Modelado y Evaluación"]
+        C --> D["Baseline<br/>TF-IDF + Logistic Regression"]
+        C --> E["Fine-Tuning GPU T4<br/>DistilBERT (fp16)"]
+        D --> F["Artefactos locales<br/>models/*.joblib"]
+        E --> G["Hugging Face Hub<br/>matigg23/ciap-distilbert-sentiment"]
+        D & E --> H["Evaluación, Análisis de Errores<br/>y Tópicos Negativos (results/)"]
+    end
+
+    subgraph S3["3. Producción y Web App"]
+        F & G --> I["Backend FastAPI<br/>(Modal / Docker)"]
+        I --> J["/api/predict · /api/analyze-batch<br/>/api/explain · /api/dashboard"]
+        J --> K["Frontend Web<br/>Chat · Batch · Benchmark & Topics"]
+    end
 ```
 
 ## Estructura del Repositorio
