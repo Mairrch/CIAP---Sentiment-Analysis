@@ -28,10 +28,12 @@ Se comparó un modelo lineal clásico (*TF-IDF + Regresión Logística*) contra 
 
 | Modelo | Accuracy | Macro F1 | Recall (Negativo) | Inferencia (ms/comentario) | Entrenamiento | 
 | ----- | ----- | ----- | ----- | ----- | ----- | 
-| **TF-IDF + Logistic Regression** *(Baseline)* | 0.7964 | 0.7825 | 0.6563 | 0.0202 ms (CPU) | 11.14 s | 
-| **DistilBERT (`distilbert-base-uncased`)** | **0.8693** | **0.8618** | **0.8115** | 0.5420 ms (GPU T4) | 15.1 min | 
+| **TF-IDF + Logistic Regression** *(Baseline)* | 0.7964 | 0.7825 | 0.6563 | ~0.0202 ms (CPU) | 11.14 s | 
+| **DistilBERT (`distilbert-base-uncased`)** | **0.8693** | **0.8618** | **0.8115** | ~0.5420 ms (GPU T4) | ~15.1 min (904.5 s) | 
 
-**Hallazgo clave:** DistilBERT incrementa el **Macro F1 en +7.9 puntos** y eleva el **recall en la clase negativa de 65.6% a 81.2%** (+15.5 puntos), reduciendo significativamente los falsos negativos en críticas implícitas y contextos complejos sin palabras negativas explícitas.
+> **Nota sobre tiempos y hardware:** La comparación de velocidad de inferencia involucra distintos entornos y dispositivos (**CPU** en el baseline vs. **GPU T4** en DistilBERT), aunque ambos modelos ofrecen tiempos rápidos en producción.
+
+**Hallazgo clave:** DistilBERT incrementa el **Macro F1 en +7.9 puntos** y eleva el **recall en la clase negativa de 65.6% a 81.2%** (+15.5 puntos frente al baseline), reduciendo significativamente los falsos negativos en críticas implícitas y contextos complejos sin palabras negativas explícitas.
 
 ## Arquitectura del Sistema
 
@@ -48,6 +50,8 @@ flowchart LR
 ```
 
 ## Estructura del Repositorio
+
+La siguiente estructura corresponde a la rama **`main`** (pipeline de ciencia de datos, datasets, modelos baseline y resultados):
 
 ```text
 CIAP---Sentiment-Analysis/
@@ -73,6 +77,19 @@ CIAP---Sentiment-Analysis/
     └── predicciones_test_distilbert-base-uncased.csv # Predicciones completas sobre el set de prueba
 ```
 
+La **aplicación e interfaz web** se encuentra en las ramas `feature/interfaz-web` y `feature/interfaz-distilbert`, organizadas de forma orientativa así:
+
+```text
+├── backend/
+│   └── main.py              # API FastAPI (/api/predict, /api/analyze-batch, /api/explain, /api/dashboard)
+├── frontend/
+│   ├── index.html           # Interfaz web (Chat, Batch Analysis, Benchmark & Topics)
+│   ├── app.js               # Lógica de interacción con la API
+│   └── styles.css           # Estilos de la aplicación
+├── Dockerfile               # Contenedor con Uvicorn en el puerto 8080
+└── modal_app.py             # Despliegue serverless en Modal
+```
+
 ## Pipeline del Proyecto
 
 1. **Limpieza y Preprocesamiento (`01_limpieza.ipynb`)**
@@ -83,7 +100,7 @@ CIAP---Sentiment-Analysis/
 
    * Resolución de inconsistencias: eliminación de `31` textos con etiquetas contradictorias y `22,190` duplicados exactos, consolidando **208,446 comentarios únicos**.
 
-   * División estratificada **80 / 20** exportada a `data/train.csv` (166,756) y `data/test.csv` (41,690).
+   * División estratificada **80 / 20** exportada a `data/train.csv` (`166,756` registros) y `data/test.csv` (`41,690` registros: `9,485` negativos, `13,638` neutrales y `18,567` positivos).
 
 2. **Modelo Baseline (`02_baseline_tfidf_logreg.ipynb`)**
 
@@ -97,9 +114,10 @@ CIAP---Sentiment-Analysis/
 
 4. **Análisis de Errores y Minería de Tópicos (`04` y `05`)**
 
-   * Auditoría de `1,811` comentarios negativos corregidos por DistilBERT frente al baseline y diagnóstico de errores persistentes (`results/muestra_errores_bert.csv`: hindi transliterado, ironía y sentimiento mixto).
-
-   * Modelado de tópicos sobre el segmento negativo para identificar los principales focos de insatisfacción.
+   * **Comparativa de aciertos y correcciones:** Sobre el conjunto de prueba (`41,690`), DistilBERT acierta en **4,449** casos totales (de las 3 clases) donde el baseline falla, frente a **1,409** casos donde ocurre lo inverso. En particular, corrige **1,811** comentarios negativos reales que el baseline fallaba.
+   * **Desglose en negativos reales (`9,485`):** DistilBERT acierta **7,697** y falla **1,788** (`18.85%`: `990` predichos como neutral y `798` como positivo).
+   * **Alcance y limitaciones:** Modelo enfocado en inglés con un dataset dominado por política india; persisten errores por sarcasmo, contexto mixto, etiquetas discutibles y textos en otros idiomas o alfabetos (como hindi transliterado en `results/muestra_errores_bert.csv`).
+   * **Modelado de tópicos (LDA):** Extracción de **5 tópicos** sobre los `9,485` comentarios negativos (Tópico 0: `1,093`; Tópico 1 [apps/quejas técnicas]: `1,622`; Tópico 2: `933`; Tópico 3: `3,397`; Tópico 4: `2,440`), distinguiendo un bloque claro de quejas técnicas/apps frente a temas políticos y de actualidad.
 
 ## Despliegue e Interfaz Web
 
